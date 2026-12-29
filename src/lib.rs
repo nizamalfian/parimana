@@ -1,14 +1,40 @@
 mod commands;
+mod unit;
 
 pub use commands::{Cli, Commands};
+pub use unit::Unit;
 
-use anyhow::Result;
+use anyhow::{Result, anyhow};
+
+/// Change unit text to be 'Unit', or something error
+/// `role` contains "origin" atau "target" for user to know what incorrect argument is.
+fn parse_unit(input: &str, role: &str) -> Result<Unit> {
+    Unit::from_name(input).ok_or_else(|| anyhow!("[ERROR] Unit {role} '{input}' is unknown"))
+}
 
 pub fn run(cli: Cli) -> Result<()> {
     match cli.command {
         Commands::Convert { from, to, value } => {
-            println!("from={from}, to={to}, value={value}");
+            let from = parse_unit(&from, "origin")?;
+            let to = parse_unit(&to, "target")?;
+            println!("from={from:?}, to={to:?}, value={value}");
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_unit_error_mentions_unknown_name_and_role() {
+        let err = parse_unit("kelvi", "target").unwrap_err();
+        assert_eq!(err.to_string(), "[ERROR] Unit target 'kelvi' is unknown");
+    }
+
+    #[test]
+    fn parse_unit_accepts_known_unit() {
+        assert_eq!(parse_unit("celsius", "asal").unwrap(), Unit::Celcius);
+    }
 }
