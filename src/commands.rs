@@ -4,7 +4,7 @@ use clap::{Parser, Subcommand};
 #[command(
     name = "parimana",
     version = "1.0",
-    about = "CLI converter: unit of temperature"
+    about = "CLI converter: unit of temperature and length"
 )]
 pub struct Cli {
     #[command(subcommand)]
