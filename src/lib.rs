@@ -29,8 +29,16 @@ pub fn run(cli: Cli) -> Result<()> {
             }
             println!("{}", converter::format_conversion(value, from, result, to));
         }
+        Commands::List => print_units(),
     }
     Ok(())
+}
+
+fn print_units() {
+    println!("Supported units:");
+    for (i, unit) in Unit::ALL.iter().enumerate() {
+        println!("{}.  [{}]. {}", i + 1, unit.category().name(), unit.name());
+    }
 }
 
 #[cfg(test)]

@@ -27,4 +27,5 @@ pub enum Commands {
         #[arg(long, allow_negative_numbers = true)]
         value: f64,
     },
+    List,
 }

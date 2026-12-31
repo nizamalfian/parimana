@@ -40,6 +40,17 @@ impl Unit {
         }
     }
 
+    /// List of all units, used for `list` command
+    pub const ALL: [Unit; 7] = [
+        Unit::Celcius,
+        Unit::Fahrenheit,
+        Unit::Kelvin,
+        Unit::Cm,
+        Unit::Inch,
+        Unit::Km,
+        Unit::Miles,
+    ];
+
     /// Unit name, used at error message and `list` command
     pub fn name(&self) -> &'static str {
         match self {
@@ -120,4 +131,11 @@ mod tests {
         assert_eq!(Category::Temperature.name(), "temperature");
         assert_eq!(Category::Length.name(), "length");
      }
+
+    #[test]
+    fn every_unit_in_all_can_be_parsed_back_from_its_name() {
+        for unit in Unit::ALL {
+            assert_eq!(Unit::from_name(unit.name()), Some(unit));
+        }
+    }
 }
