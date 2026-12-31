@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Unit {
-    Celcius,
+    Celsius,
     Fahrenheit,
     Kelvin,
     Cm,
@@ -32,7 +32,7 @@ impl Unit {
     /// Return 'None' if unit is unknown.
     pub fn from_name(name: &str) -> Option<Self> {
         match name.trim().to_lowercase().as_str() {
-            "celsius" => Some(Unit::Celcius),
+            "celsius" => Some(Unit::Celsius),
             "fahrenheit" => Some(Unit::Fahrenheit),
             "kelvin" => Some(Unit::Kelvin),
             "cm" => Some(Unit::Cm),
@@ -45,7 +45,7 @@ impl Unit {
 
     /// List of all units, used for `list` command
     pub const ALL: [Unit; 7] = [
-        Unit::Celcius,
+        Unit::Celsius,
         Unit::Fahrenheit,
         Unit::Kelvin,
         Unit::Cm,
@@ -57,7 +57,7 @@ impl Unit {
     /// Unit name, used at error message and `list` command
     pub fn name(&self) -> &'static str {
         match self {
-            Unit::Celcius => "celsius",
+            Unit::Celsius => "celsius",
             Unit::Fahrenheit => "fahrenheit",
             Unit::Kelvin => "kelvin",
             Unit::Cm => "cm",
@@ -69,7 +69,7 @@ impl Unit {
 
     pub fn category(&self) -> Category {
         match self {
-            Unit::Celcius | Unit::Fahrenheit | Unit::Kelvin => Category::Temperature,
+            Unit::Celsius | Unit::Fahrenheit | Unit::Kelvin => Category::Temperature,
             Unit::Cm | Unit::Inch | Unit::Km | Unit::Miles => Category::Length,
         }
     }
@@ -77,7 +77,7 @@ impl Unit {
     /// Unit symbol, used when showing conversion result
     pub fn symbol(&self) -> &'static str {
         match self {
-            Unit::Celcius => "°C",
+            Unit::Celsius => "°C",
             Unit::Fahrenheit => "°F",
             Unit::Kelvin => "K",
             Unit::Cm => "cm",
@@ -102,14 +102,14 @@ mod tests {
 
     #[test]
     fn from_name_recognizes_temperature_units() {
-        assert_eq!(Unit::from_name("celsius"), Some(Unit::Celcius));
+        assert_eq!(Unit::from_name("celsius"), Some(Unit::Celsius));
         assert_eq!(Unit::from_name("fahrenheit"), Some(Unit::Fahrenheit));
         assert_eq!(Unit::from_name("kelvin"), Some(Unit::Kelvin));
     }
 
     #[test]
     fn from_name_ignores_case_and_spaces() {
-        assert_eq!(Unit::from_name("  Celsius "), Some(Unit::Celcius));
+        assert_eq!(Unit::from_name("  Celsius "), Some(Unit::Celsius));
         assert_eq!(Unit::from_name("KELVIN"), Some(Unit::Kelvin));
     }
 
@@ -121,7 +121,7 @@ mod tests {
 
     #[test]
     fn symbol_and_name() {
-        assert_eq!(Unit::Celcius.symbol(), "°C");
+        assert_eq!(Unit::Celsius.symbol(), "°C");
         assert_eq!(Unit::Kelvin.symbol(), "K");
         assert_eq!(Unit::Fahrenheit.name(), "fahrenheit");
         assert_eq!(Unit::Miles.symbol(), "miles");

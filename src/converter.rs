@@ -3,7 +3,7 @@ use anyhow::{Result, bail};
 
 /// Convert `value` from `origin` to `target` unit
 /// Strategy: convert first to basic unit, then target unit
-/// Temperature basic unit is Celcius.
+/// Temperature basic unit is Celsius.
 pub fn convert(value: f64, from: Unit, to: Unit) -> Result<f64> {
     if from.category() != to.category() {
         bail!(
@@ -26,7 +26,7 @@ const METER_PER_MILE: f64 = 1609.344;
 /// Any unit -> basic unit
 fn to_base(value: f64, unit: Unit) -> f64 {
     match unit {
-        Unit::Celcius => value,
+        Unit::Celsius => value,
         Unit::Fahrenheit => (value - 32.0) * 5.0 / 9.0,
         Unit::Kelvin => value - 273.15,
         Unit::Cm => value * METER_PER_CM,
@@ -39,7 +39,7 @@ fn to_base(value: f64, unit: Unit) -> f64 {
 /// Basic unit, any unit
 fn from_base(base: f64, unit: Unit) -> f64 {
     match unit {
-        Unit::Celcius => base,
+        Unit::Celsius => base,
         Unit::Fahrenheit => base * 9.0 / 5.0 + 32.0,
         Unit::Kelvin => base + 273.15,
         Unit::Cm => base / METER_PER_CM,
@@ -100,20 +100,20 @@ mod tests {
     }
 
     #[test]
-    fn Celcius_to_fahrenheit() {
+    fn Celsius_to_fahrenheit() {
         assert_close(
-            convert(100.0, Unit::Celcius, Unit::Fahrenheit).unwrap(),
+            convert(100.0, Unit::Celsius, Unit::Fahrenheit).unwrap(),
             212.0,
         );
         assert_close(
-            convert(-40.0, Unit::Celcius, Unit::Fahrenheit).unwrap(),
+            convert(-40.0, Unit::Celsius, Unit::Fahrenheit).unwrap(),
             -40.0,
         );
     }
 
     #[test]
-    fn kelvin_to_Celcius() {
-        assert_close(convert(273.15, Unit::Kelvin, Unit::Celcius).unwrap(), 0.0);
+    fn kelvin_to_Celsius() {
+        assert_close(convert(273.15, Unit::Kelvin, Unit::Celsius).unwrap(), 0.0);
     }
 
     #[test]
@@ -149,7 +149,7 @@ mod tests {
 
     #[test]
     fn cross_category_conversion_is_an_error() {
-        let err = convert(87.0, Unit::Cm, Unit::Celcius).unwrap_err();
+        let err = convert(87.0, Unit::Cm, Unit::Celsius).unwrap_err();
         assert_eq!(
             err.to_string(),
             "[ERROR] cannot convert different category: [length] cm -> [temperature] celsius"
@@ -186,11 +186,11 @@ mod tests {
     #[test]
     fn format_conversion_matches_spec_example() {
         assert_eq!(
-            format_conversion(100.0, Unit::Celcius, 212.0, Unit::Fahrenheit),
+            format_conversion(100.0, Unit::Celsius, 212.0, Unit::Fahrenheit),
             "100.0 °C = 212.0 °F"
         );
         assert_eq!(
-            format_conversion(273.15, Unit::Kelvin, 0.0, Unit::Celcius),
+            format_conversion(273.15, Unit::Kelvin, 0.0, Unit::Celsius),
             "273.15 K = 0.0 °C"
         );
         assert_eq!(

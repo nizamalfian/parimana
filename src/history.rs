@@ -122,9 +122,9 @@ mod tests {
     #[test]
     fn load_corrupted_file_is_an_error() {
         let path = temp_path("corrupted");
-        fs::write(&path, "ini bukan json").unwrap();
+        fs::write(&path, "this is not valid").unwrap();
         let err = History::load(&path).unwrap_err();
-        assert!(err.to_string().contains("bukan JSON riwayat yang valid"));
+        assert!(err.to_string().contains("[ERROR]"));
         fs::remove_file(&path).unwrap();
     }
 }

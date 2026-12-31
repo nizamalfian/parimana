@@ -69,6 +69,6 @@ mod tests {
 
     #[test]
     fn parse_unit_accepts_known_unit() {
-        assert_eq!(parse_unit("celsius", "asal").unwrap(), Unit::Celcius);
+        assert_eq!(parse_unit("celsius", "asal").unwrap(), Unit::Celsius);
     }
 }
