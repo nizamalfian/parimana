@@ -1,11 +1,15 @@
 mod commands;
 mod converter;
+mod history;
 mod unit;
 
 pub use commands::{Cli, Commands};
 pub use unit::Unit;
 
 use anyhow::{Result, anyhow, bail};
+
+use history::{History, Record};
+use std::path::Path;
 
 /// Change unit text to be 'Unit', or something error
 /// `role` contains "origin" atau "target" for user to know what incorrect argument is.
@@ -28,6 +32,11 @@ pub fn run(cli: Cli) -> Result<()> {
                 bail!("[ERROR] Conversion result '{result}' is too large");
             }
             println!("{}", converter::format_conversion(value, from, result, to));
+            save_record(
+                Record {
+                    value, from, to, result
+                }
+            )?;
         }
         Commands::List => print_units(),
     }
@@ -39,6 +48,13 @@ fn print_units() {
     for (i, unit) in Unit::ALL.iter().enumerate() {
         println!("{}.  [{}]. {}", i + 1, unit.category().name(), unit.name());
     }
+}
+
+fn save_record(record: Record) -> Result<()> {
+    let path = Path::new(history::FILE_PATH);
+    let mut history = History::load(path)?;
+    history.add(record);
+    history.save(path)
 }
 
 #[cfg(test)]
