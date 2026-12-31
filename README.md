@@ -126,7 +126,7 @@ cargo test
 
 ## Notes
 
-- An unknown unit returns `Error: [ERROR] Satuan asal 'kelvi' tidak dikenali.` (or `Satuan tujuan` for `--to`).
+- An unknown unit returns `Error: [ERROR] Unit origin 'kelvi' is unknown.` (or `Satuan tujuan` for `--to`).
 - Converting between categories returns `Error: [ERROR] Tidak dapat mengonversi satuan yang berbeda kategori: [panjang] cm → [suhu] celsius`.
 - Failed conversions are not saved to the history.
 - `conversion.json` is created in the directory you run the command from, so the installed `parimana` keeps a separate history per directory.
