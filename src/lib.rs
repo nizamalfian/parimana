@@ -1,10 +1,11 @@
 mod commands;
+mod converter;
 mod unit;
 
 pub use commands::{Cli, Commands};
 pub use unit::Unit;
 
-use anyhow::{Result, anyhow};
+use anyhow::{Result, anyhow, bail};
 
 /// Change unit text to be 'Unit', or something error
 /// `role` contains "origin" atau "target" for user to know what incorrect argument is.
@@ -15,9 +16,18 @@ fn parse_unit(input: &str, role: &str) -> Result<Unit> {
 pub fn run(cli: Cli) -> Result<()> {
     match cli.command {
         Commands::Convert { from, to, value } => {
+            if !value.is_finite() {
+                bail!("[ERROR] Value '{value}' is not invalid number");
+            }
+
             let from = parse_unit(&from, "origin")?;
             let to = parse_unit(&to, "target")?;
-            println!("from={from:?}, to={to:?}, value={value}");
+
+            let result = converter::convert(value, from, to);
+            if !result.is_finite() {
+                bail!("[ERROR] Conversion result '{result}' is too large");
+            }
+            println!("{}", converter::format_conversion(value, from, result, to));
         }
     }
     Ok(())
