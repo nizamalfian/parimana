@@ -28,4 +28,5 @@ pub enum Commands {
         value: f64,
     },
     List,
+    History,
 }

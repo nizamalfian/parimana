@@ -6,7 +6,7 @@ mod unit;
 pub use commands::{Cli, Commands};
 pub use unit::Unit;
 
-use anyhow::{Result, anyhow, bail};
+use anyhow::{Ok, Result, anyhow, bail};
 
 use history::{History, Record};
 use std::path::Path;
@@ -32,13 +32,15 @@ pub fn run(cli: Cli) -> Result<()> {
                 bail!("[ERROR] Conversion result '{result}' is too large");
             }
             println!("{}", converter::format_conversion(value, from, result, to));
-            save_record(
-                Record {
-                    value, from, to, result
-                }
-            )?;
+            save_record(Record {
+                value,
+                from,
+                to,
+                result,
+            })?;
         }
         Commands::List => print_units(),
+        Commands::History => print_history()?,
     }
     Ok(())
 }
@@ -48,6 +50,20 @@ fn print_units() {
     for (i, unit) in Unit::ALL.iter().enumerate() {
         println!("{}.  [{}]. {}", i + 1, unit.category().name(), unit.name());
     }
+}
+
+fn print_history() -> Result<()> {
+    let history = History::load(Path::new(history::FILE_PATH))?;
+    if history.conversions.is_empty() {
+        println!("No conversion history yet.");
+        return Ok(());
+    }
+    println!("Conversion history:");
+    for (i, r) in history.conversions.iter().enumerate() {
+        let line = converter::format_conversion(r.value, r.from, r.result, r.to);
+        println!("{}. {line}", i + 1);
+    }
+    Ok(())
 }
 
 fn save_record(record: Record) -> Result<()> {

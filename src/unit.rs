@@ -133,7 +133,7 @@ mod tests {
         assert_eq!(Unit::Inch.category(), Category::Length);
         assert_eq!(Category::Temperature.name(), "temperature");
         assert_eq!(Category::Length.name(), "length");
-     }
+    }
 
     #[test]
     fn every_unit_in_all_can_be_parsed_back_from_its_name() {

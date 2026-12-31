@@ -23,33 +23,28 @@ pub struct History {
 }
 
 impl History {
-    
     /// Load history from file, return empty history if file not found
     pub fn load(path: &Path) -> Result<Self> {
         if !path.exists() {
             return Ok(Self::default());
         }
-        let data = fs::read_to_string(path).with_context(|| format!("[ERROR] Failed to load file {}", path.display()))?;
+        let data = fs::read_to_string(path)
+            .with_context(|| format!("[ERROR] Failed to load file {}", path.display()))?;
         if data.trim().is_empty() {
             return Ok(Self::default());
         }
-        serde_json::from_str(&data).with_context(
-            || {
-                format!(
-                    "[ERROR] File content {} is not valid JSON history",
-                    path.display()
-                )
-            }
-        )
+        serde_json::from_str(&data).with_context(|| {
+            format!(
+                "[ERROR] File content {} is not valid JSON history",
+                path.display()
+            )
+        })
     }
 
     pub fn save(&self, path: &Path) -> Result<()> {
         let data = serde_json::to_string_pretty(self)?;
-        fs::write(path, data).with_context(
-            || format!(
-                "[ERROR] Failed to save file {}", path.display()
-            )
-        )
+        fs::write(path, data)
+            .with_context(|| format!("[ERROR] Failed to save file {}", path.display()))
     }
 
     pub fn add(&mut self, record: Record) {
