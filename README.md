@@ -1,6 +1,6 @@
 # parimana
 
-**parimana** (often spelled _parimāṇa_ in Sanskrit and Hindi) literally means measurement, quantity, amount, or dimension.
+(often spelled _parimāṇa_ in Sanskrit and Hindi) literally means measurement, quantity, amount, or dimension.
 
 **parimana** is short for "unit converter".
 
