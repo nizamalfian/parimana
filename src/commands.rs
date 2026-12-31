@@ -2,7 +2,7 @@ use clap::{Parser, Subcommand};
 
 #[derive(Parser)]
 #[command(
-    name = "unitconv",
+    name = "taker",
     version = "1.0",
     about = "CLI converter: unit of temperature"
 )]
