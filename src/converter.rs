@@ -1,12 +1,27 @@
 use crate::unit::Unit;
+use anyhow::{Result, bail};
 
 /// Convert `value` from `origin` to `target` unit
 /// Strategy: convert first to basic unit, then target unit
 /// Temperature basic unit is Celcius.
-pub fn convert(value: f64, from: Unit, to: Unit) -> f64 {
+pub fn convert(value: f64, from: Unit, to: Unit) -> Result<f64> {
+    if from.category() != to.category() {
+        bail!(
+            "[ERROR] cannot convert different category: [{}] {} -> [{}] {}",
+            from.category().name(),
+            from.name(),
+            to.category().name(),
+            to.name(),
+        )
+    }
     let base = to_base(value, from);
-    from_base(base, to)
+    Ok(from_base(base, to))
 }
+
+const METER_PER_CM: f64 = 0.01;
+const METER_PER_INCH: f64 = 0.0254;
+const METER_PER_KM: f64 = 1000.0;
+const METER_PER_MILE: f64 = 1609.344;
 
 /// Any unit -> basic unit
 fn to_base(value: f64, unit: Unit) -> f64 {
@@ -14,6 +29,10 @@ fn to_base(value: f64, unit: Unit) -> f64 {
         Unit::Celcius => value,
         Unit::Fahrenheit => (value - 32.0) * 5.0 / 9.0,
         Unit::Kelvin => value - 273.15,
+        Unit::Cm => value * METER_PER_CM,
+        Unit::Inch => value * METER_PER_INCH,
+        Unit::Km => value * METER_PER_KM,
+        Unit::Miles => value * METER_PER_MILE,
     }
 }
 
@@ -23,6 +42,10 @@ fn from_base(base: f64, unit: Unit) -> f64 {
         Unit::Celcius => base,
         Unit::Fahrenheit => base * 9.0 / 5.0 + 32.0,
         Unit::Kelvin => base + 273.15,
+        Unit::Cm => base / METER_PER_CM,
+        Unit::Inch => base / METER_PER_INCH,
+        Unit::Km => base / METER_PER_KM,
+        Unit::Miles => base / METER_PER_MILE,
     }
 }
 
@@ -78,24 +101,59 @@ mod tests {
 
     #[test]
     fn Celcius_to_fahrenheit() {
-        assert_close(convert(100.0, Unit::Celcius, Unit::Fahrenheit), 212.0);
-        assert_close(convert(-40.0, Unit::Celcius, Unit::Fahrenheit), -40.0);
+        assert_close(
+            convert(100.0, Unit::Celcius, Unit::Fahrenheit).unwrap(),
+            212.0,
+        );
+        assert_close(
+            convert(-40.0, Unit::Celcius, Unit::Fahrenheit).unwrap(),
+            -40.0,
+        );
     }
 
     #[test]
     fn kelvin_to_Celcius() {
-        assert_close(convert(273.15, Unit::Kelvin, Unit::Celcius), 0.0);
+        assert_close(convert(273.15, Unit::Kelvin, Unit::Celcius).unwrap(), 0.0);
     }
 
     #[test]
     fn fahrenheit_to_kelvin() {
-        assert_close(convert(32.0, Unit::Fahrenheit, Unit::Kelvin), 273.15);
-        assert_close(convert(212.0, Unit::Fahrenheit, Unit::Kelvin), 373.15);
+        assert_close(
+            convert(32.0, Unit::Fahrenheit, Unit::Kelvin).unwrap(),
+            273.15,
+        );
+        assert_close(
+            convert(212.0, Unit::Fahrenheit, Unit::Kelvin).unwrap(),
+            373.15,
+        );
     }
 
     #[test]
     fn same_unit_returns_same_value() {
-        assert_close(convert(42.5, Unit::Kelvin, Unit::Kelvin), 42.5);
+        assert_close(convert(42.5, Unit::Kelvin, Unit::Kelvin).unwrap(), 42.5);
+    }
+
+    #[test]
+    fn cm_to_km_and_inch() {
+        assert_close(convert(16000.0, Unit::Cm, Unit::Km).unwrap(), 0.16);
+        assert_close(
+            convert(100.0, Unit::Cm, Unit::Inch).unwrap(),
+            39.370_078_740_157_48,
+        );
+    }
+
+    #[test]
+    fn miles_to_km() {
+        assert_close(convert(1.0, Unit::Miles, Unit::Km).unwrap(), 1.609_344);
+    }
+
+    #[test]
+    fn cross_category_conversion_is_an_error() {
+        let err = convert(87.0, Unit::Cm, Unit::Celcius).unwrap_err();
+        assert_eq!(
+            err.to_string(),
+            "[ERROR] cannot convert different category: [length] cm -> [temperature] celsius"
+        );
     }
 
     #[test]
@@ -134,6 +192,10 @@ mod tests {
         assert_eq!(
             format_conversion(273.15, Unit::Kelvin, 0.0, Unit::Celcius),
             "273.15 K = 0.0 °C"
+        );
+        assert_eq!(
+            format_conversion(16000.0, Unit::Cm, 0.16, Unit::Km),
+            "16000.0 cm = 0.16 km"
         );
     }
 }

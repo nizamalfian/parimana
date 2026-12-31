@@ -3,6 +3,25 @@ pub enum Unit {
     Celcius,
     Fahrenheit,
     Kelvin,
+    Cm,
+    Inch,
+    Km,
+    Miles,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Category {
+    Temperature,
+    Length,
+}
+
+impl Category {
+    pub fn name(&self) -> &'static str {
+        match self {
+            Category::Temperature => "temperature",
+            Category::Length => "length",
+        }
+    }
 }
 
 impl Unit {
@@ -13,6 +32,10 @@ impl Unit {
             "celsius" => Some(Unit::Celcius),
             "fahrenheit" => Some(Unit::Fahrenheit),
             "kelvin" => Some(Unit::Kelvin),
+            "cm" => Some(Unit::Cm),
+            "inch" => Some(Unit::Inch),
+            "km" => Some(Unit::Km),
+            "miles" => Some(Unit::Miles),
             _ => None,
         }
     }
@@ -23,6 +46,17 @@ impl Unit {
             Unit::Celcius => "celsius",
             Unit::Fahrenheit => "fahrenheit",
             Unit::Kelvin => "kelvin",
+            Unit::Cm => "cm",
+            Unit::Inch => "inch",
+            Unit::Km => "km",
+            Unit::Miles => "miles",
+        }
+    }
+
+    pub fn category(&self) -> Category {
+        match self {
+            Unit::Celcius | Unit::Fahrenheit | Unit::Kelvin => Category::Temperature,
+            Unit::Cm | Unit::Inch | Unit::Km | Unit::Miles => Category::Length,
         }
     }
 
@@ -32,6 +66,10 @@ impl Unit {
             Unit::Celcius => "°C",
             Unit::Fahrenheit => "°F",
             Unit::Kelvin => "K",
+            Unit::Cm => "cm",
+            Unit::Inch => "inch",
+            Unit::Km => "km",
+            Unit::Miles => "miles",
         }
     }
 }
@@ -39,6 +77,14 @@ impl Unit {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn from_name_recognizes_length_units() {
+        assert_eq!(Unit::from_name("cm"), Some(Unit::Cm));
+        assert_eq!(Unit::from_name("inch"), Some(Unit::Inch));
+        assert_eq!(Unit::from_name("km"), Some(Unit::Km));
+        assert_eq!(Unit::from_name("miles"), Some(Unit::Miles));
+    }
 
     #[test]
     fn from_name_recognizes_temperature_units() {
@@ -64,5 +110,14 @@ mod tests {
         assert_eq!(Unit::Celcius.symbol(), "°C");
         assert_eq!(Unit::Kelvin.symbol(), "K");
         assert_eq!(Unit::Fahrenheit.name(), "fahrenheit");
+        assert_eq!(Unit::Miles.symbol(), "miles");
     }
+
+    #[test]
+    fn category_groups_units() {
+        assert_eq!(Unit::Kelvin.category(), Category::Temperature);
+        assert_eq!(Unit::Inch.category(), Category::Length);
+        assert_eq!(Category::Temperature.name(), "temperature");
+        assert_eq!(Category::Length.name(), "length");
+     }
 }

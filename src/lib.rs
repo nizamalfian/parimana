@@ -23,7 +23,7 @@ pub fn run(cli: Cli) -> Result<()> {
             let from = parse_unit(&from, "origin")?;
             let to = parse_unit(&to, "target")?;
 
-            let result = converter::convert(value, from, to);
+            let result = converter::convert(value, from, to)?;
             if !result.is_finite() {
                 bail!("[ERROR] Conversion result '{result}' is too large");
             }
